@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkySnag — Dirt Cheap Flights, Handpicked</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f; --surface: #13131a; --surface2: #1c1c26;
+    --border: #2a2a3a; --accent: #f97316; --accent2: #fbbf24;
+    --accent-glow: rgba(249,115,22,0.18);
+    --text: #f1f0ee; --muted: #8b8b9e; --card-bg: #17171f;
+    --green: #22c55e; --red: #ef4444;
+    --radius: 18px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+  body::before { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events:none; z-index:9999; opacity:0.4; }
+
+  /* NAV */
+  nav { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:18px 48px; background:rgba(10,10,15,0.85); backdrop-filter:blur(16px); border-bottom:1px solid rgba(255,255,255,0.04); }
+  .nav-logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+  .nav-logo-icon { width:36px; height:36px; background:var(--accent); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .nav-logo-text { font-family:'Syne',sans-serif; font-weight:800; font-size:20px; color:var(--text); letter-spacing:-0.5px; }
+  .nav-links { display:flex; align-items:center; gap:32px; }
+  .nav-links a { color:var(--muted); text-decoration:none; font-size:14px; font-weight:500; transition:color 0.2s; }
+  .nav-links a:hover { color:var(--text); }
+  .nav-cta { background:var(--accent); color:#fff; border:none; border-radius:10px; padding:10px 22px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600; cursor:pointer; transition:all 0.2s; }
+  .nav-cta:hover { background:#ea6c0f; transform:translateY(-1px); }
+  .live-badge { display:flex; align-items:center; gap:6px; background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.25); border-radius:100px; padding:4px 12px; font-size:12px; color:var(--green); }
+  .live-dot { width:6px; height:6px; background:var(--green); border-radius:50%; animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+  /* HERO */
+  .hero { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:120px 24px 80px; position:relative; overflow:hidden; }
+  .orb { position:absolute; border-radius:50%; filter:blur(100px); pointer-events:none; }
+  .orb1 { width:500px; height:500px; background:rgba(249,115,22,0.12); top:-100px; left:-150px; }
+  .orb2 { width:400px; height:400px; background:rgba(251,191,36,0.08); bottom:0; right:-100px; }
+  .hero-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(249,115,22,0.1); border:1px solid rgba(249,115,22,0.25); border-radius:100px; padding:6px 16px; font-size:13px; color:var(--accent); font-weight:500; margin-bottom:32px; animation:fadeUp 0.6s ease both; }
+  .hero-badge span { width:6px; height:6px; background:var(--accent); border-radius:50%; animation:pulse 2s infinite; }
+  .hero-headline { font-family:'Syne',sans-serif; font-size:clamp(42px,7vw,88px); font-weight:800; line-height:1.05; letter-spacing:-2px; margin-bottom:12px; animation:fadeUp 0.7s 0.1s ease both; }
+  .hero-headline em { font-style:normal; color:var(--accent); }
+  .tagline-wrap { height:48px; overflow:hidden; margin-bottom:28px; animation:fadeUp 0.7s 0.2s ease both; }
+  .taglines { display:flex; flex-direction:column; animation:scroll-tags 12s infinite; }
+  .taglines span { font-size:20px; color:var(--muted); height:48px; display:flex; align-items:center; justify-content:center; }
+  @keyframes scroll-tags { 0%,20%{transform:translateY(0)} 25%,45%{transform:translateY(-48px)} 50%,70%{transform:translateY(-96px)} 75%,95%{transform:translateY(-144px)} 100%{transform:translateY(0)} }
+  .hero-sub { font-size:16px; color:var(--muted); max-width:500px; margin:0 auto 40px; animation:fadeUp 0.7s 0.3s ease both; }
+
+  /* SEARCH BAR */
+  .search-bar { display:flex; align-items:center; gap:0; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:6px; max-width:620px; width:100%; box-shadow:0 0 40px rgba(249,115,22,0.08); animation:fadeUp 0.7s 0.4s ease both; margin-bottom:16px; }
+  .search-bar select, .search-bar input { background:transparent; border:none; outline:none; color:var(--text); font-family:'DM Sans',sans-serif; font-size:15px; padding:12px 16px; flex:1; }
+  .search-bar select option { background:var(--surface); }
+  .search-bar .sdiv { width:1px; height:28px; background:var(--border); }
+  .search-bar input[type=date] { color-scheme:dark; }
+  .search-btn { background:var(--accent); color:#fff; border:none; border-radius:10px; padding:12px 28px; font-family:'DM Sans',sans-serif; font-weight:700; font-size:15px; cursor:pointer; transition:all 0.2s; white-space:nowrap; }
+  .search-btn:hover { background:#ea6c0f; transform:scale(1.02); }
+  .search-result { max-width:620px; width:100%; animation:fadeUp 0.3s ease; }
+  .search-result-box { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .search-result-box.deal { border-color:rgba(249,115,22,0.4); background:rgba(249,115,22,0.05); }
+  .search-result-info { flex:1; }
+  .search-result-price { font-family:'Syne',sans-serif; font-size:24px; font-weight:800; color:var(--accent); }
+  .search-result-detail { font-size:13px; color:var(--muted); }
+  .search-result-badge { background:var(--green); color:#fff; border-radius:8px; padding:4px 12px; font-size:12px; font-weight:700; white-space:nowrap; }
+  .search-result-book { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:10px 20px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; text-decoration:none; transition:background 0.2s; }
+  .search-result-book:hover { background:#ea6c0f; }
+  .search-spinner { display:inline-block; width:20px; height:20px; border:2px solid rgba(249,115,22,0.3); border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  .hero-stats { display:flex; align-items:center; gap:40px; animation:fadeUp 0.7s 0.5s ease both; }
+  .hero-stat { text-align:center; }
+  .hero-stat-num { font-family:'Syne',sans-serif; font-size:24px; font-weight:800; color:var(--accent); }
+  .hero-stat-label { font-size:12px; color:var(--muted); }
+  .hero-stat-div { width:1px; height:36px; background:var(--border); }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  /* SECTION */
+  section { padding:80px 24px; }
+  .section-label { font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin-bottom:12px; }
+  .section-title { font-family:'Syne',sans-serif; font-size:clamp(28px,4vw,48px); font-weight:800; letter-spacing:-1px; line-height:1.1; margin-bottom:16px; }
+  .section-sub { color:var(--muted); font-size:16px; max-width:520px; }
+  .container { max-width:1200px; margin:0 auto; }
+
+  /* DEALS */
+  .deals-header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:32px; flex-wrap:wrap; gap:16px; }
+  .deals-filters { display:flex; gap:8px; flex-wrap:wrap; }
+  .filter-btn { background:var(--surface); border:1px solid var(--border); color:var(--muted); border-radius:100px; padding:8px 18px; font-size:13px; font-family:'DM Sans',sans-serif; cursor:pointer; transition:all 0.2s; }
+  .filter-btn.active, .filter-btn:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .deals-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:20px; }
+  .deals-loading { display:flex; align-items:center; justify-content:center; gap:12px; padding:60px; color:var(--muted); font-size:15px; grid-column:1/-1; }
+
+  /* DEAL CARD */
+  .deal-card { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; cursor:pointer; transition:transform 0.25s,border-color 0.25s,box-shadow 0.25s; position:relative; }
+  .deal-card:hover { transform:translateY(-6px); border-color:rgba(249,115,22,0.4); box-shadow:0 20px 60px rgba(0,0,0,0.4),0 0 30px rgba(249,115,22,0.08); }
+  .card-img { position:relative; height:190px; overflow:hidden; }
+  .card-img img { width:100%; height:100%; object-fit:cover; transition:transform 0.4s; }
+  .deal-card:hover .card-img img { transform:scale(1.05); }
+  .card-badge { position:absolute; top:12px; left:12px; background:var(--accent); color:#fff; border-radius:8px; padding:4px 10px; font-size:12px; font-weight:700; }
+  .card-type { position:absolute; top:12px; right:12px; background:rgba(0,0,0,0.6); backdrop-filter:blur(8px); color:#fff; border-radius:8px; padding:4px 10px; font-size:11px; font-weight:500; border:1px solid rgba(255,255,255,0.1); }
+  .mistake-badge { position:absolute; bottom:12px; left:12px; background:var(--red); color:#fff; border-radius:8px; padding:3px 8px; font-size:11px; font-weight:700; }
+  .card-body { padding:18px; }
+  .card-airline { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .card-airline-dot { width:8px; height:8px; border-radius:50%; background:var(--accent); }
+  .card-airline-name { font-size:12px; color:var(--muted); font-weight:500; }
+  .card-route { font-family:'Syne',sans-serif; font-size:22px; font-weight:700; margin-bottom:4px; letter-spacing:-0.5px; }
+  .card-detail { font-size:12px; color:var(--muted); margin-bottom:14px; }
+  .card-price-row { display:flex; align-items:flex-end; gap:10px; margin-bottom:14px; }
+  .card-price { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; color:var(--accent); }
+  .card-price-old { font-size:15px; color:var(--muted); text-decoration:line-through; padding-bottom:2px; }
+  .card-tags { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+  .card-tag { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:3px 10px; font-size:11px; color:var(--muted); }
+  .card-tag.green { background:rgba(34,197,94,0.1); border-color:rgba(34,197,94,0.2); color:var(--green); }
+  .card-cta { width:100%; background:transparent; border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600; cursor:pointer; transition:all 0.2s; }
+  .card-cta:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+
+  /* LOCKED */
+  .deal-card.locked::after { content:''; position:absolute; inset:0; background:linear-gradient(to bottom,transparent 40%,rgba(10,10,15,0.96)); pointer-events:none; }
+  .locked-overlay { position:absolute; bottom:0; left:0; right:0; z-index:2; display:flex; flex-direction:column; align-items:center; padding:20px; text-align:center; }
+  .locked-icon { font-size:24px; margin-bottom:8px; }
+  .locked-text { font-size:13px; color:var(--muted); margin-bottom:12px; }
+  .locked-btn { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:10px 20px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:700; cursor:pointer; }
+
+  /* CALC */
+  .calc-section { background:var(--surface); border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .calc-wrapper { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; max-width:1000px; margin:0 auto; }
+  .calc-inputs { display:flex; flex-direction:column; gap:16px; }
+  .input-label { display:block; font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+  .input-field { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:10px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:15px; padding:13px 16px; outline:none; transition:border-color 0.2s; }
+  .input-field:focus { border-color:var(--accent); }
+  .input-field option { background:var(--surface2); }
+  .row { display:flex; gap:12px; }
+  .row > div { flex:1; }
+  .calc-btn { width:100%; background:var(--accent); border:none; color:#fff; border-radius:10px; padding:14px; font-family:'DM Sans',sans-serif; font-size:15px; font-weight:700; cursor:pointer; transition:all 0.2s; margin-top:4px; }
+  .calc-btn:hover { background:#ea6c0f; transform:translateY(-1px); }
+  .calc-result { background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:32px; text-align:center; min-height:280px; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:all 0.3s; }
+  .calc-saving-num { font-family:'Syne',sans-serif; font-size:52px; font-weight:800; color:var(--accent); margin:12px 0; }
+  .calc-price-row { display:flex; gap:24px; justify-content:center; margin-bottom:20px; }
+  .calc-price-item { text-align:center; }
+  .calc-price-item .label { font-size:12px; color:var(--muted); margin-bottom:4px; }
+  .calc-price-item .val { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; }
+  .calc-price-item.old .val { color:var(--muted); text-decoration:line-through; }
+  .calc-price-item.new .val { color:var(--accent); }
+  .calc-green-box { background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.2); border-radius:10px; padding:10px 16px; font-size:13px; color:var(--green); font-weight:600; }
+
+  /* HOW */
+  .steps-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:56px; }
+  .step-card { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius); padding:32px; position:relative; overflow:hidden; transition:border-color 0.2s,transform 0.2s; }
+  .step-card:hover { border-color:rgba(249,115,22,0.3); transform:translateY(-4px); }
+  .step-card::before { content:attr(data-step); position:absolute; top:-10px; right:20px; font-family:'Syne',sans-serif; font-size:120px; font-weight:800; color:rgba(255,255,255,0.02); line-height:1; pointer-events:none; }
+  .step-icon { width:52px; height:52px; background:var(--accent-glow); border:1px solid rgba(249,115,22,0.2); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:20px; }
+  .step-title { font-family:'Syne',sans-serif; font-size:19px; font-weight:700; margin-bottom:10px; }
+  .step-desc { font-size:14px; color:var(--muted); line-height:1.7; }
+
+  /* COMPARE */
+  .compare-section { background:var(--surface); border-top:1px solid var(--border); }
+  .compare-table { width:100%; border-collapse:collapse; margin-top:48px; border-radius:var(--radius); overflow:hidden; border:1px solid var(--border); }
+  .compare-table th { background:var(--surface2); padding:18px 24px; font-family:'Syne',sans-serif; font-size:15px; font-weight:700; text-align:left; }
+  .compare-table th:last-child { color:var(--accent); }
+  .compare-table td { padding:16px 24px; font-size:14px; color:var(--muted); border-top:1px solid var(--border); }
+  .compare-table tr:hover td { background:rgba(255,255,255,0.02); }
+  .compare-table td:first-child { font-weight:500; color:var(--text); }
+  .check { color:var(--green); font-size:18px; } .cross { color:var(--red); font-size:18px; }
+
+  /* PRICING */
+  .pricing-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; max-width:760px; margin:48px auto 0; }
+  .pricing-card { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius); padding:36px; }
+  .pricing-card.featured { border-color:var(--accent); background:linear-gradient(135deg,rgba(249,115,22,0.06),rgba(251,191,36,0.03)); position:relative; }
+  .pricing-badge { position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:var(--accent); color:#fff; border-radius:100px; padding:4px 16px; font-size:12px; font-weight:700; white-space:nowrap; }
+  .pricing-name { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; margin-bottom:8px; }
+  .pricing-price { font-family:'Syne',sans-serif; font-size:42px; font-weight:800; letter-spacing:-1px; margin:20px 0 4px; }
+  .pricing-price span { font-size:16px; font-weight:400; color:var(--muted); }
+  .pricing-period { font-size:13px; color:var(--muted); margin-bottom:28px; }
+  .pricing-features { list-style:none; display:flex; flex-direction:column; gap:12px; margin-bottom:28px; }
+  .pricing-features li { display:flex; align-items:center; gap:10px; font-size:14px; }
+  .pricing-btn { width:100%; border-radius:10px; padding:13px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:700; cursor:pointer; transition:all 0.2s; border:none; }
+  .pricing-btn.outline { background:transparent; border:1px solid var(--border); color:var(--text); }
+  .pricing-btn.outline:hover { border-color:var(--accent); color:var(--accent); }
+  .pricing-btn.filled { background:var(--accent); color:#fff; }
+  .pricing-btn.filled:hover { background:#ea6c0f; }
+
+  /* TESTIMONIALS */
+  .testimonials-section { background:var(--surface); border-top:1px solid var(--border); }
+  .tscroll { display:flex; gap:16px; overflow-x:auto; padding-bottom:8px; margin-top:40px; scrollbar-width:none; }
+  .tscroll::-webkit-scrollbar { display:none; }
+  .tcard { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius); padding:24px; min-width:300px; max-width:320px; flex-shrink:0; transition:border-color 0.2s; }
+  .tcard:hover { border-color:rgba(249,115,22,0.3); }
+  .tcard-stars { color:var(--accent2); font-size:14px; margin-bottom:12px; }
+  .tcard-text { font-size:14px; color:var(--muted); line-height:1.7; margin-bottom:18px; font-style:italic; }
+  .tcard-deal { display:flex; align-items:center; gap:8px; background:rgba(249,115,22,0.08); border:1px solid rgba(249,115,22,0.15); border-radius:8px; padding:8px 12px; font-size:12px; color:var(--accent); font-weight:600; margin-bottom:16px; }
+  .tcard-user { display:flex; align-items:center; gap:10px; }
+  .tcard-avatar { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; color:#fff; }
+  .tcard-name { font-size:14px; font-weight:600; }
+  .tcard-loc { font-size:12px; color:var(--muted); }
+
+  /* CTA */
+  .cta-section { background:var(--bg); }
+  .cta-box { background:linear-gradient(135deg,rgba(249,115,22,0.12),rgba(251,191,36,0.06)); border:1px solid rgba(249,115,22,0.2); border-radius:24px; padding:72px 48px; text-align:center; position:relative; overflow:hidden; }
+  .cta-box::before { content:''; position:absolute; top:-80px; left:50%; transform:translateX(-50%); width:600px; height:300px; background:radial-gradient(ellipse,rgba(249,115,22,0.12),transparent 70%); pointer-events:none; }
+  .cta-title { font-family:'Syne',sans-serif; font-size:clamp(28px,4vw,52px); font-weight:800; letter-spacing:-1.5px; margin-bottom:16px; }
+  .cta-sub { color:var(--muted); font-size:16px; margin-bottom:36px; }
+  .cta-form { display:flex; gap:10px; max-width:500px; margin:0 auto 20px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:6px; }
+  .cta-form input { flex:1; background:transparent; border:none; outline:none; color:var(--text); font-family:'DM Sans',sans-serif; font-size:15px; padding:10px 14px; }
+  .cta-form input::placeholder { color:var(--muted); }
+  .cta-form button { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:10px 24px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .cta-form button:hover { background:#ea6c0f; }
+  .cta-note { font-size:12px; color:var(--muted); }
+  .cta-airports { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:20px; }
+  .airport-tag { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:100px; padding:5px 14px; font-size:12px; color:var(--muted); }
+
+  /* STATS BAR */
+  .stats-bar { background:var(--surface); border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .stats-inner { display:flex; align-items:stretch; justify-content:space-around; flex-wrap:wrap; max-width:1000px; margin:0 auto; padding:32px 24px; gap:32px; }
+  .stat-item { text-align:center; }
+  .stat-num { font-family:'Syne',sans-serif; font-size:32px; font-weight:800; color:var(--accent); }
+  .stat-label { font-size:13px; color:var(--muted); margin-top:4px; }
+
+  /* FOOTER */
+  footer { background:var(--surface); border-top:1px solid var(--border); padding:48px 24px; }
+  .footer-inner { max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:24px; }
+  .footer-links { display:flex; gap:24px; }
+  .footer-links a { color:var(--muted); text-decoration:none; font-size:13px; transition:color 0.2s; }
+  .footer-links a:hover { color:var(--text); }
+  .footer-copy { font-size:13px; color:var(--muted); }
+
+  /* MODAL */
+  .modal-overlay { position:fixed; inset:0; z-index:500; background:rgba(0,0,0,0.7); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:24px; opacity:0; pointer-events:none; transition:opacity 0.3s; }
+  .modal-overlay.open { opacity:1; pointer-events:all; }
+  .modal { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:36px; max-width:520px; width:100%; transform:translateY(20px); transition:transform 0.3s; max-height:90vh; overflow-y:auto; }
+  .modal-overlay.open .modal { transform:translateY(0); }
+  .modal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+  .modal-title { font-family:'Syne',sans-serif; font-size:22px; font-weight:700; }
+  .modal-close { background:none; border:none; color:var(--muted); font-size:22px; cursor:pointer; }
+  .modal-deal-hero { background:linear-gradient(135deg,var(--accent-glow),transparent); border:1px solid rgba(249,115,22,0.2); border-radius:12px; padding:20px; margin-bottom:20px; }
+  .modal-route { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; margin-bottom:4px; }
+  .modal-detail { font-size:13px; color:var(--muted); margin-bottom:12px; }
+  .modal-price-row { display:flex; align-items:center; gap:12px; }
+  .modal-price-new { font-family:'Syne',sans-serif; font-size:36px; font-weight:800; color:var(--accent); }
+  .modal-price-old { font-size:18px; color:var(--muted); text-decoration:line-through; }
+  .modal-saving-label { font-size:13px; color:var(--green); font-weight:600; }
+  .modal-info { display:flex; flex-direction:column; gap:10px; margin-bottom:20px; }
+  .modal-info-row { display:flex; justify-content:space-between; font-size:14px; }
+  .modal-info-row span:first-child { color:var(--muted); }
+  .modal-info-row span:last-child { font-weight:500; }
+  .modal-book-btn { width:100%; background:var(--accent); color:#fff; border:none; border-radius:12px; padding:15px; font-family:'DM Sans',sans-serif; font-size:15px; font-weight:700; cursor:pointer; transition:background 0.2s; text-decoration:none; display:block; text-align:center; }
+  .modal-book-btn:hover { background:#ea6c0f; }
+
+  /* DATE OPTIONS */
+  .date-options-section { margin-top:20px; }
+  .date-options-title { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; margin-bottom:12px; color:var(--text); }
+  .date-option-row { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:8px; transition:border-color 0.2s; }
+  .date-option-row:hover { border-color:rgba(249,115,22,0.35); }
+  .date-option-row.cheapest { border-color:rgba(249,115,22,0.45); background:rgba(249,115,22,0.05); }
+  .date-option-dates { font-size:13px; font-weight:600; color:var(--text); }
+  .date-option-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+  .date-option-price { font-family:'Syne',sans-serif; font-size:17px; font-weight:800; color:var(--accent); white-space:nowrap; }
+  .date-option-book { background:var(--accent); color:#fff; border:none; border-radius:7px; padding:7px 14px; font-family:'DM Sans',sans-serif; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; text-decoration:none; transition:background 0.2s; }
+  .date-option-book:hover { background:#ea6c0f; }
+
+  /* TOAST */
+  .toast { position:fixed; bottom:32px; right:32px; background:var(--surface); border:1px solid var(--accent); border-radius:12px; padding:14px 20px; display:flex; align-items:center; gap:12px; box-shadow:0 8px 32px rgba(0,0,0,0.4); z-index:999; transform:translateY(100px); opacity:0; transition:all 0.3s; max-width:340px; }
+  .toast.show { transform:translateY(0); opacity:1; }
+  .toast-icon { font-size:20px; }
+  .toast-title { font-size:14px; font-weight:600; }
+  .toast-sub { font-size:12px; color:var(--muted); }
+
+  @media(max-width:768px) {
+    nav { padding:16px 20px; } .nav-links { display:none; }
+    .calc-wrapper { grid-template-columns:1fr; gap:32px; }
+    .steps-grid { grid-template-columns:1fr; }
+    .pricing-grid { grid-template-columns:1fr; }
+    .hero-stats { gap:20px; }
+    .cta-box { padding:40px 24px; }
+    .cta-form { flex-direction:column; }
+    .stats-inner { justify-content:center; gap:24px; }
+    .compare-table th, .compare-table td { padding:12px 14px; }
+    .search-bar { flex-wrap:wrap; }
+    .sdiv { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">✈</div>
+    <span class="nav-logo-text">SkySnag</span>
+  </a>
+  <div class="nav-links">
+    <a href="#deals">Deals</a>
+    <a href="#how">How It Works</a>
+    <a href="#compare">vs Aggregators</a>
+    <a href="#pricing">Pricing</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="live-badge" id="live-badge" style="display:none;">
+      <span class="live-dot"></span><span id="live-badge-text">Live Data</span>
+    </div>
+    <button class="nav-cta" onclick="openSignup()">Get Free Deals</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="orb orb1"></div><div class="orb orb2"></div>
+  <div class="hero-badge"><span></span>Live deals updated every 6 hours · 40–90% off</div>
+  <h1 class="hero-headline">Dirt cheap flights,<br><em>handpicked</em> for you</h1>
+  <div class="tagline-wrap">
+    <div class="taglines">
+      <span>Stop searching. Start saving.</span>
+      <span>Explore more. Spend less.</span>
+      <span>Turn your bucket list into a boarding pass.</span>
+      <span>It's not a glitch. It's a real deal.</span>
+    </div>
+  </div>
+  <p class="hero-sub">We track thousands of routes 24/7 and alert you only when a real deal drops — minimum 40% cheaper than normal fares.</p>
+
+  <!-- LIVE FLIGHT SEARCH -->
+  <div class="search-bar" style="margin-bottom:12px;">
+    <select id="s-from" style="max-width:180px;">
+      <option value="">🛫 From...</option>
+      <option value="BOM">Mumbai (BOM)</option>
+      <option value="DEL">Delhi (DEL)</option>
+      <option value="BLR">Bengaluru (BLR)</option>
+      <option value="MAA">Chennai (MAA)</option>
+      <option value="HYD">Hyderabad (HYD)</option>
+      <option value="CCU">Kolkata (CCU)</option>
+    </select>
+    <div class="sdiv"></div>
+    <select id="s-to" style="max-width:180px;">
+      <option value="">✈ To...</option>
+      <option value="NRT">Tokyo (NRT)</option>
+      <option value="HKG">Hong Kong (HKG)</option>
+      <option value="SIN">Singapore (SIN)</option>
+      <option value="BKK">Bangkok (BKK)</option>
+      <option value="BER">Berlin (BER)</option>
+      <option value="ATH">Athens (ATH)</option>
+      <option value="LHR">London (LHR)</option>
+      <option value="CDG">Paris (CDG)</option>
+      <option value="JFK">New York (JFK)</option>
+      <option value="YYZ">Toronto (YYZ)</option>
+      <option value="DXB">Dubai (DXB)</option>
+    </select>
+    <div class="sdiv"></div>
+    <input type="date" id="s-out" style="max-width:150px;">
+    <div class="sdiv"></div>
+    <input type="date" id="s-ret" style="max-width:150px;">
+    <button class="search-btn" onclick="searchFlights()">Search →</button>
+  </div>
+  <div id="search-result-area" style="max-width:620px;width:100%;margin-bottom:24px;min-height:0;"></div>
+
+  <div class="hero-stats" id="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num" id="stat-deals">—</div><div class="hero-stat-label">Active Deals</div></div>
+    <div class="hero-stat-div"></div>
+    <div class="hero-stat"><div class="hero-stat-num" id="stat-avg">—</div><div class="hero-stat-label">Avg Discount</div></div>
+    <div class="hero-stat-div"></div>
+    <div class="hero-stat"><div class="hero-stat-num" id="stat-max">—</div><div class="hero-stat-label">Biggest Deal</div></div>
+  </div>
+</div>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat-item"><div class="stat-num" id="bar-deals">—</div><div class="stat-label">Active Deals Right Now</div></div>
+    <div class="stat-item"><div class="stat-num" id="bar-savings">—</div><div class="stat-label">Total Savings Available</div></div>
+    <div class="stat-item"><div class="stat-num" id="bar-scans">—</div><div class="stat-label">Scans Last 24h</div></div>
+    <div class="stat-item"><div class="stat-num" id="bar-discount">—</div><div class="stat-label">Avg Discount</div></div>
+  </div>
+</div>
+
+<!-- DEALS -->
+<section id="deals">
+  <div class="container">
+    <div class="deals-header">
+      <div>
+        <div class="section-label">Live Deals</div>
+        <h2 class="section-title">Flights so cheap<br>you'll double-check</h2>
+      </div>
+      <div class="deals-filters">
+        <button class="filter-btn active" onclick="filterDeals('all',this)">All</button>
+        <button class="filter-btn" onclick="filterDeals('asia',this)">Asia</button>
+        <button class="filter-btn" onclick="filterDeals('europe',this)">Europe</button>
+        <button class="filter-btn" onclick="filterDeals('americas',this)">Americas</button>
+        <button class="filter-btn" onclick="filterDeals('middleeast',this)">Middle East</button>
+      </div>
+    </div>
+    <div class="deals-grid" id="deals-grid">
+      <div class="deals-loading"><span class="search-spinner"></span> Loading live deals...</div>
+    </div>
+  </div>
+</section>
+
+<!-- SAVINGS CALCULATOR -->
+<section class="calc-section" id="calc">
+  <div class="container">
+    <div class="calc-wrapper">
+      <div>
+        <div class="section-label">Savings Calculator</div>
+        <h2 class="section-title">See exactly how much you'd save</h2>
+        <p class="section-sub" style="margin-bottom:36px;">Live data from our deal database. See the actual deal price vs what you'd normally pay.</p>
+        <div class="calc-inputs">
+          <div class="row">
+            <div>
+              <label class="input-label">Travellers</label>
+              <input type="number" id="c-travelers" class="input-field" value="1" min="1" max="10">
+            </div>
+          </div>
+          <div>
+            <label class="input-label">Destination</label>
+            <select id="c-dest" class="input-field">
+              <option value="">Select destination</option>
+              <option value="NRT">Tokyo, Japan</option>
+              <option value="HKG">Hong Kong</option>
+              <option value="SIN">Singapore</option>
+              <option value="BKK">Bangkok</option>
+              <option value="BER">Berlin, Germany</option>
+              <option value="ATH">Athens, Greece</option>
+              <option value="LHR">London, UK</option>
+              <option value="CDG">Paris, France</option>
+              <option value="JFK">New York, USA</option>
+              <option value="YYZ">Toronto, Canada</option>
+              <option value="DXB">Dubai, UAE</option>
+              <option value="PNH">Phnom Penh</option>
+            </select>
+          </div>
+          <button class="calc-btn" onclick="calcSavings()">Calculate Real Savings ✦</button>
+        </div>
+      </div>
+      <div class="calc-result" id="calc-result">
+        <div style="font-size:48px;margin-bottom:16px;">✈️</div>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px;">Pick a destination</div>
+        <div style="font-size:14px;color:var(--muted);">We'll show you the real deal price vs what you'd normally pay</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container">
+    <div style="text-align:center;max-width:600px;margin:0 auto">
+      <div class="section-label">How It Works</div>
+      <h2 class="section-title">We hunt. You fly.</h2>
+      <p class="section-sub" style="margin:0 auto">Our backend scans thousands of route combinations every 6 hours using live flight data APIs.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card" data-step="1"><div class="step-icon">🔍</div><div class="step-title">Scan 1,000+ routes daily</div><div class="step-desc">Our backend monitors every combination of 8 Indian airports × 20+ global destinations around the clock via Google Flights data — catching mistake fares and flash sales instantly.</div></div>
+      <div class="step-card" data-step="2"><div class="step-icon">🎯</div><div class="step-title">Smart quality filters</div><div class="step-desc">We filter out self-transfers, layovers >10h, transit visa requirements, and unreliable airlines. Only clean, bookable itineraries with trusted carriers make the cut.</div></div>
+      <div class="step-card" data-step="3"><div class="step-icon">📊</div><div class="step-title">Rolling baseline comparison</div><div class="step-desc">Every price we find is logged to build a 90-day rolling median baseline. A deal is only flagged when the current price is ≥40% below that baseline — no fake savings.</div></div>
+      <div class="step-card" data-step="4"><div class="step-icon">⚡</div><div class="step-title">Instant notifications</div><div class="step-desc">The moment a qualifying deal is found, our scheduler triggers email alerts to subscribers with matching home airports — you're notified before the price bounces back.</div></div>
+      <div class="step-card" data-step="5"><div class="step-icon">🎫</div><div class="step-title">Book where you trust</div><div class="step-desc">Every deal includes a pre-filled Google Flights link. We don't sell tickets or take commissions. You book directly with the airline or OTA of your choice.</div></div>
+      <div class="step-card" data-step="6"><div class="step-icon">💸</div><div class="step-title">Only real deals, guaranteed</div><div class="step-desc">If it's not at least 40% off the rolling 90-day baseline, it doesn't go live. Our average deal is 60%+ off. Mistake fares (70%+ off) are flagged separately.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="compare-section" id="compare">
+  <div class="container">
+    <div style="text-align:center;max-width:600px;margin:0 auto">
+      <div class="section-label">Why SkySnag</div>
+      <h2 class="section-title">Not just another aggregator</h2>
+    </div>
+    <table class="compare-table">
+      <thead><tr><th>Feature</th><th>Google Flights / Skyscanner</th><th>✈ SkySnag</th></tr></thead>
+      <tbody>
+        <tr><td>Manual daily searching</td><td><span class="cross">✗</span> You do it every day</td><td><span class="check">✓</span> We scan 24/7 for you</td></tr>
+        <tr><td>Alert spam</td><td><span class="cross">✗</span> Every ₹500 movement</td><td><span class="check">✓</span> Only major drops (≥40%)</td></tr>
+        <tr><td>Filters bad itineraries</td><td><span class="cross">✗</span> Shows everything</td><td><span class="check">✓</span> No self-transfers, long layovers</td></tr>
+        <tr><td>Catches mistake fares</td><td><span class="cross">✗</span> Rarely</td><td><span class="check">✓</span> Yes — instantly, before correction</td></tr>
+        <tr><td>Rolling price baseline</td><td><span class="cross">✗</span> No historical context</td><td><span class="check">✓</span> 90-day median comparison</td></tr>
+        <tr><td>Commission-free</td><td><span class="cross">✗</span> Partner-influenced</td><td><span class="check">✓</span> 100% unbiased</td></tr>
+        <tr><td>Built for Indian travellers</td><td><span class="cross">✗</span> Generic global</td><td><span class="check">✓</span> Indian airports, INR pricing</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" style="text-align:center;">
+  <div class="container">
+    <div class="section-label">Pricing</div>
+    <h2 class="section-title">Honest, simple pricing</h2>
+    <p class="section-sub" style="margin:0 auto;">Free access to sample deals. Premium for the full deal feed — ₹125/month.</p>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="pricing-name">Free</div>
+        <div style="font-size:14px;color:var(--muted);margin-bottom:8px">For curious travellers</div>
+        <div class="pricing-price">₹0 <span>forever</span></div>
+        <div class="pricing-period">No credit card needed</div>
+        <ul class="pricing-features">
+          <li><span style="color:var(--green)">✓</span> 1 in 4 economy deals</li>
+          <li><span style="color:var(--green)">✓</span> Email deal alerts</li>
+          <li><span style="color:var(--green)">✓</span> Google Flights booking links</li>
+          <li><span style="color:var(--muted)">✗</span> <span style="color:var(--muted)">Business &amp; first class</span></li>
+          <li><span style="color:var(--muted)">✗</span> <span style="color:var(--muted)">Mistake fares access</span></li>
+        </ul>
+        <button class="pricing-btn outline" onclick="openSignup()">Get Started Free</button>
+      </div>
+      <div class="pricing-card featured">
+        <div class="pricing-badge">Most Popular</div>
+        <div class="pricing-name">Premium</div>
+        <div style="font-size:14px;color:var(--muted);margin-bottom:8px">For serious deal hunters</div>
+        <div class="pricing-price">₹1,499 <span>/year</span></div>
+        <div class="pricing-period">₹125/month · Cancel anytime · 2-week refund</div>
+        <ul class="pricing-features">
+          <li><span style="color:var(--green)">✓</span> All economy class deals</li>
+          <li><span style="color:var(--green)">✓</span> Business &amp; first class deals</li>
+          <li><span style="color:var(--green)">✓</span> Mistake fares instantly</li>
+          <li><span style="color:var(--green)">✓</span> Early access (hours before free)</li>
+          <li><span style="color:var(--green)">✓</span> Peak-season &amp; holiday discounts</li>
+        </ul>
+        <button class="pricing-btn filled" onclick="openSignup('premium')">Go Premium →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section">
+  <div class="container">
+    <div class="section-label">Real Members · Real Savings</div>
+    <h2 class="section-title">They took the deal.<br>You could too.</h2>
+    <div class="tscroll" id="tscroll"></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-box">
+      <div class="section-label" style="margin-bottom:12px;">Start Free</div>
+      <h2 class="cta-title">Never overpay for<br>a flight again</h2>
+      <p class="cta-sub">Select your home airport. We'll alert you the moment a real deal drops.</p>
+      <div class="cta-form">
+        <input type="email" id="cta-email" placeholder="Your email address">
+        <button onclick="ctaSignup()">Get Free Deals ✦</button>
+      </div>
+      <div class="cta-note">No spam. Deals only. Unsubscribe anytime.</div>
+      <div class="cta-airports">
+        <span class="airport-tag">✈ Mumbai</span><span class="airport-tag">✈ Delhi</span>
+        <span class="airport-tag">✈ Bengaluru</span><span class="airport-tag">✈ Hyderabad</span>
+        <span class="airport-tag">✈ Chennai</span><span class="airport-tag">✈ Kolkata</span>
+        <span class="airport-tag">✈ Pune</span><span class="airport-tag">+ More</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <a href="#" class="nav-logo"><div class="nav-logo-icon">✈</div><span class="nav-logo-text">SkySnag</span></a>
+    <div class="footer-links"><a href="#">About</a><a href="#">FAQ</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></div>
+    <div class="footer-copy">© 2025 SkySnag. Powered by real flight data.</div>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Deal Details</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal-overlay" id="signup-overlay" onclick="if(event.target===this)closeSignup()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="signup-title">Get Free Flight Deals</div>
+      <button class="modal-close" onclick="closeSignup()">✕</button>
+    </div>
+    <div>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:20px;">Pick your home airport and we'll send deals directly to your inbox.</p>
+      <div style="margin-bottom:14px;">
+        <label class="input-label">Your email</label>
+        <input type="email" id="su-email" class="input-field" placeholder="you@example.com">
+      </div>
+      <div style="margin-bottom:20px;">
+        <label class="input-label">Home airport</label>
+        <select id="su-airport" class="input-field">
+          <option value="BOM">Mumbai (BOM)</option>
+          <option value="DEL">Delhi (DEL)</option>
+          <option value="BLR">Bengaluru (BLR)</option>
+          <option value="MAA">Chennai (MAA)</option>
+          <option value="HYD">Hyderabad (HYD)</option>
+          <option value="CCU">Kolkata (CCU)</option>
+          <option value="PNQ">Pune (PNQ)</option>
+          <option value="AMD">Ahmedabad (AMD)</option>
+        </select>
+      </div>
+      <button class="modal-book-btn" id="su-btn" onclick="completeSignup()" style="background:var(--accent);color:#fff;border:none;border-radius:12px;padding:15px;width:100%;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;display:block;text-align:center;">Start Getting Free Deals →</button>
+      <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px;">No spam. Deals only. Cancel anytime.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span id="toast-icon" class="toast-icon">🎉</span>
+  <div><div class="toast-title" id="toast-title"></div><div class="toast-sub" id="toast-sub"></div></div>
+</div>
+
+<script>
+// ── Config ───────────────────────────────────────────────────────
+const API = 'http://localhost:5000';  // Change to your deployed server URL
+
+// ── API helpers ──────────────────────────────────────────────────
+async function apiFetch(path) {
+  try {
+    const r = await fetch(API + path);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  } catch (e) {
+    console.error('API error:', path, e.message);
+    return null;
+  }
+}
+
+async function apiPost(path, body) {
+  try {
+    const r = await fetch(API + path, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    return await r.json();
+  } catch (e) {
+    console.error('API post error:', path, e.message);
+    return null;
+  }
+}
+
+function fmt(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+
+// ── Stats ────────────────────────────────────────────────────────
+async function loadStats() {
+  const s = await apiFetch('/api/stats');
+  if (!s) return;
+
+  document.getElementById('stat-deals').textContent = s.active_deals;
+  document.getElementById('stat-avg').textContent   = s.avg_discount_pct + '%';
+  document.getElementById('stat-max').textContent   = s.max_discount_pct + '%';
+
+  document.getElementById('bar-deals').textContent    = s.active_deals;
+  document.getElementById('bar-savings').textContent  = fmt(s.total_savings_inr);
+  document.getElementById('bar-scans').textContent    = s.scans_last_24h || '—';
+  document.getElementById('bar-discount').textContent = s.avg_discount_pct + '%';
+
+  if (s.live_data) {
+    const lb = document.getElementById('live-badge');
+    lb.style.display = 'flex';
+    document.getElementById('live-badge-text').textContent = 'Live Data';
+  }
+}
+
+// ── Deals ────────────────────────────────────────────────────────
+let currentRegion = 'all';
+
+async function loadDeals(region = 'all') {
+  currentRegion = region;
+  const grid = document.getElementById('deals-grid');
+  grid.innerHTML = '<div class="deals-loading"><span class="search-spinner"></span> Loading live deals...</div>';
+  const data = await apiFetch(`/api/deals?region=${region}&limit=50`);
+  if (!data || !data.deals.length) {
+    grid.innerHTML = '<div class="deals-loading">No deals found for this region right now. Check back soon!</div>';
+    return;
+  }
+  grid.innerHTML = '';
+  data.deals.forEach(d => grid.appendChild(buildCard(d)));
+}
+
+function buildCard(d) {
+  const card = document.createElement('div');
+  card.className = 'deal-card' + (d.locked ? ' locked' : '');
+
+  const mistakeBadge = d.is_mistake_fare
+    ? `<div class="mistake-badge">⚡ Mistake Fare</div>` : '';
+
+  card.innerHTML = `
+    <div class="card-img">
+      <img src="${d.image || 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600&q=80'}" alt="${d.to.city}" loading="lazy">
+      <div class="card-badge">${d.discount_pct}% off</div>
+      <div class="card-type">${d.trip_type}</div>
+      ${mistakeBadge}
+    </div>
+    <div class="card-body">
+      <div class="card-airline">
+        <div class="card-airline-dot"></div>
+        <span class="card-airline-name">${d.airline}</span>
+      </div>
+      <div class="card-route">${d.to.city}, ${d.to.country}</div>
+      <div class="card-detail">${d.from.city} → ${d.to.city} · ${d.stops_label}</div>
+      <div class="card-price-row">
+        <div class="card-price">${d.price_fmt}</div>
+        <div class="card-price-old">${d.baseline_fmt}</div>
+      </div>
+      <div class="card-tags">
+        <span class="card-tag green">✓ Baggage ${d.baggage}</span>
+        <span class="card-tag">${d.stops_label}</span>
+        <span class="card-tag">${d.travel_class}</span>
+        ${d.valid_months.length ? `<span class="card-tag">${d.valid_months.slice(0,2).join(', ')}</span>` : ''}
+      </div>
+      ${d.locked ? `
+        <div class="locked-overlay">
+          <div class="locked-icon">🔒</div>
+          <div class="locked-text">Premium members only. Unlock all deals.</div>
+          <button class="locked-btn" onclick="openSignup('premium')">Unlock — ₹1,499/yr</button>
+        </div>` : `
+        <button class="card-cta" onclick="openDeal(${d.id})">View Deal & Book →</button>`}
+    </div>`;
+  return card;
+}
+
+function filterDeals(region, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadDeals(region);
+}
+
+// ── Deal Modal ───────────────────────────────────────────────────
+async function openDeal(id) {
+  document.getElementById('modal-title').textContent = 'Loading...';
+  document.getElementById('modal-body').innerHTML = '<div style="text-align:center;padding:40px;"><span class="search-spinner"></span></div>';
+  document.getElementById('modal-overlay').classList.add('open');
+
+  const d = await apiFetch(`/api/deals/${id}`);
+  if (!d) {
+    document.getElementById('modal-body').innerHTML = '<p style="color:var(--muted)">Deal not found or expired.</p>';
+    return;
+  }
+
+  document.getElementById('modal-title').textContent = `${d.to.city}, ${d.to.country}`;
+
+  // Build date options HTML
+  const dateOpts = d.date_options || [];
+  let dateOptionsHtml = '';
+  if (dateOpts.length > 0) {
+    const rowsHtml = dateOpts.map((opt, i) => {
+      const cheapestClass = i === 0 ? ' cheapest' : '';
+      const cheapestLabel = i === 0 ? '<span style="font-size:10px;background:var(--accent);color:#fff;border-radius:4px;padding:1px 6px;margin-left:6px;">Cheapest</span>' : '';
+      const discount = opt.discount_pct ? ` · ${opt.discount_pct}% off` : '';
+      const stops = opt.stops === 0 ? 'Non-stop' : '1 Stop';
+      return `
+        <div class="date-option-row${cheapestClass}">
+          <div style="flex:1;min-width:0;">
+            <div class="date-option-dates">${opt.outbound_date} → ${opt.return_date}${cheapestLabel}</div>
+            <div class="date-option-sub">${opt.airline} · ${stops}${discount}</div>
+          </div>
+          <div class="date-option-price">${fmt(opt.price_inr)}</div>
+          <a href="${opt.google_flights_url || 'https://www.google.com/travel/flights'}" target="_blank" class="date-option-book">Book →</a>
+        </div>`;
+    }).join('');
+    dateOptionsHtml = `
+      <div class="date-options-section">
+        <div class="date-options-title">Available dates — sorted cheapest first</div>
+        ${rowsHtml}
+      </div>`;
+  } else {
+    // No date options stored — show single book button
+    dateOptionsHtml = `
+      <a href="${d.booking_url || 'https://www.google.com/travel/flights'}" target="_blank" class="modal-book-btn">
+        Book on Google Flights →
+      </a>`;
+  }
+
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-deal-hero">
+      <div class="modal-route">${d.to.city}, ${d.to.country}</div>
+      <div class="modal-detail">${d.from.city} → ${d.to.city} · ${d.stops_label} · ${d.travel_class}</div>
+      <div class="modal-price-row">
+        <div class="modal-price-new">${d.price_fmt}</div>
+        <div class="modal-price-old">${d.baseline_fmt}</div>
+      </div>
+      <div class="modal-saving-label">You save ${d.savings_fmt} (${d.discount_pct}% off)${d.is_mistake_fare ? ' ⚡ Mistake fare!' : ''}</div>
+    </div>
+    <div class="modal-info">
+      <div class="modal-info-row"><span>Airline</span><span>${d.airline}</span></div>
+      <div class="modal-info-row"><span>Route</span><span>${d.trip_type}</span></div>
+      <div class="modal-info-row"><span>Stops</span><span>${d.stops_label}${d.layover_airport ? ' via ' + d.layover_airport : ''}</span></div>
+      <div class="modal-info-row"><span>Baggage</span><span>${d.baggage}</span></div>
+      <div class="modal-info-row"><span>Travel Months</span><span>${d.valid_months.join(', ') || 'Check Google Flights'}</span></div>
+    </div>
+    ${dateOptionsHtml}`;
+}
+
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+// ── Live Flight Search ───────────────────────────────────────────
+async function searchFlights() {
+  const from = document.getElementById('s-from').value;
+  const to   = document.getElementById('s-to').value;
+  const out  = document.getElementById('s-out').value;
+  const ret  = document.getElementById('s-ret').value;
+  const area = document.getElementById('search-result-area');
+
+  if (!from || !to) { showToast('⚠️','Pick airports','Select both From and To airports.'); return; }
+  if (!out || !ret) { showToast('⚠️','Pick dates','Select outbound and return dates.'); return; }
+  if (out >= ret)   { showToast('⚠️','Invalid dates','Return date must be after outbound.'); return; }
+
+  area.innerHTML = `<div class="search-result-box" style="justify-content:center;gap:8px;"><span class="search-spinner"></span><span style="color:var(--muted);font-size:14px;">Searching live fares on Google Flights…</span></div>`;
+
+  const data = await apiFetch(`/api/search?from=${from}&to=${to}&outbound_date=${out}&return_date=${ret}`);
+
+  if (!data) {
+    area.innerHTML = `<div class="search-result-box"><span style="color:var(--muted);font-size:14px;">Search unavailable. Add your SerpApi key to enable live search.</span></div>`;
+    return;
+  }
+
+  if (data.error === 'live_search_unavailable') {
+    area.innerHTML = `<div class="search-result-box"><span style="color:var(--muted);font-size:14px;">⚠️ Live search needs a SerpApi key. Browse curated deals below.</span></div>`;
+    setTimeout(() => area.innerHTML = '', 4000);
+    document.getElementById('deals').scrollIntoView({behavior:'smooth'});
+    return;
+  }
+
+  if (!data.found) {
+    area.innerHTML = `<div class="search-result-box"><span style="color:var(--muted);font-size:14px;">No qualifying flights found for this route and dates. Try different dates.</span></div>`;
+    return;
+  }
+
+  const dealClass = data.is_deal ? ' deal' : '';
+  area.innerHTML = `
+    <div class="search-result-box${dealClass}">
+      <div class="search-result-info">
+        <div class="search-result-price">${data.total_price_fmt}</div>
+        <div class="search-result-detail">${data.airline} · ${data.stops_label} · ${data.out} → ${data.return_date} · Baggage ${data.baggage}</div>
+        ${data.is_deal ? `<div style="color:var(--green);font-size:12px;font-weight:600;margin-top:4px;">✓ ${data.discount_pct}% cheaper than usual — this is a real deal!</div>` : ''}
+      </div>
+      ${data.is_deal ? `<div class="search-result-badge">${data.discount_pct}% off</div>` : ''}
+      <a href="${data.booking_url}" target="_blank" class="search-result-book">Book Now →</a>
+    </div>`;
+}
+
+// ── Savings Calculator ───────────────────────────────────────────
+async function calcSavings() {
+  const to       = document.getElementById('c-dest').value;
+  const travelers = parseInt(document.getElementById('c-travelers').value) || 1;
+  const res = document.getElementById('calc-result');
+
+  if (!to) { showToast('⚠️','Pick destination','Select where you want to fly.'); return; }
+
+  res.innerHTML = '<span class="search-spinner"></span>';
+
+  const data = await apiFetch(`/api/savings?to=${to}&travelers=${travelers}`);
+  if (!data || data.error) {
+    res.innerHTML = '<div style="color:var(--muted)">Could not fetch savings data. Try again.</div>';
+    return;
+  }
+
+  res.innerHTML = `
+    <div style="font-size:12px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px;font-weight:600;">You save</div>
+    <div class="calc-saving-num">${fmt(data.total_savings)}</div>
+    <div style="font-size:14px;color:var(--muted);margin-bottom:20px;">for ${travelers} traveller${travelers>1?'s':''} to ${data.destination}</div>
+    <div class="calc-price-row">
+      <div class="calc-price-item old"><div class="label">Usual price</div><div class="val">${fmt(data.total_usual)}</div></div>
+      <div style="font-size:24px;color:var(--muted);padding-top:16px;">→</div>
+      <div class="calc-price-item new"><div class="label">SkySnag deal</div><div class="val">${fmt(data.total_deal)}</div></div>
+    </div>
+    <div class="calc-green-box">${data.discount_pct}% cheaper · via ${data.airline} · ${data.stops_label}</div>
+    ${data.booking_url ? `<a href="${data.booking_url}" target="_blank" style="display:block;margin-top:16px;background:var(--accent);color:#fff;border-radius:10px;padding:11px;text-decoration:none;font-weight:700;font-size:14px;transition:background 0.2s;" onmouseover="this.style.background='#ea6c0f'" onmouseout="this.style.background='var(--accent)'">Book this deal →</a>` : ''}`;
+}
+
+// ── Signup ───────────────────────────────────────────────────────
+function openSignup(plan) {
+  document.getElementById('signup-title').textContent = plan === 'premium' ? 'Unlock Premium Deals' : 'Get Free Flight Deals';
+  document.getElementById('su-btn').textContent = plan === 'premium' ? 'Go Premium — ₹1,499/yr →' : 'Start Getting Free Deals →';
+  document.getElementById('su-btn').dataset.plan = plan || 'free';
+  document.getElementById('signup-overlay').classList.add('open');
+}
+function closeSignup() { document.getElementById('signup-overlay').classList.remove('open'); }
+
+async function completeSignup() {
+  const email   = document.getElementById('su-email').value.trim();
+  const airport = document.getElementById('su-airport').value;
+  const plan    = document.getElementById('su-btn').dataset.plan || 'free';
+
+  if (!email || !email.includes('@')) { showToast('⚠️','Invalid email','Enter a valid email address.'); return; }
+
+  const res = await apiPost('/api/subscribe', {email, airport, plan});
+  closeSignup();
+  if (res && res.ok) {
+    showToast('🎉',"You're on the list!",`Deals from ${airport} coming your way.`);
+  } else {
+    showToast('✅','Already subscribed!','Your preferences have been updated.');
+  }
+}
+
+async function ctaSignup() {
+  const email = document.getElementById('cta-email').value.trim();
+  if (!email || !email.includes('@')) { showToast('⚠️','Enter valid email','We need your email to send deals.'); return; }
+  const res = await apiPost('/api/subscribe', {email, airport: 'BOM', plan: 'free'});
+  document.getElementById('cta-email').value = '';
+  showToast('🎉',"You're in!",'First deal alert coming very soon.');
+}
+
+// ── Testimonials ─────────────────────────────────────────────────
+const TESTIMONIALS = [
+  {name:'Shivangi V.',loc:'Mumbai',deal:'Tokyo for ₹36,500',text:"Just booked a non-stop Japan trip for me and my partner. Still can't believe we got Japan for that price!",stars:5},
+  {name:'Geetansh P.',loc:'Delhi',deal:'Hong Kong for ₹15,850',text:"Got a non-stop flight to HK for 16k. Wasn't even searching — saw the deal and booked. Too good to pass.",stars:5},
+  {name:'Akshay M.',loc:'Pune',deal:'Berlin for ₹21,300',text:'Went to Berlin for ₹21,000 round-trip and took the whole family. Glad it all worked out!',stars:5},
+  {name:'Nivedita M.',loc:'Bengaluru',deal:'Cambodia for ₹17,200',text:"Booked on impulse. Wasn't even thinking about Cambodia but the price was too good. One of my favourite trips.",stars:5},
+  {name:'Sonia S.',loc:'Delhi',deal:'Toronto for ₹69,700',text:'Got a round-trip to Toronto on British Airways. I\'ve booked this route before for way more. Pleasant surprise.',stars:5},
+  {name:'Vanshika R.',loc:'Mumbai',deal:'Athens for ₹24,000',text:"Explored Athens, adored Santorini sunsets, and delved into Crete's rich stories. All for a price that seemed impossible.",stars:5},
+  {name:'Rahul K.',loc:'Chennai',deal:'Dubai for ₹7,800',text:"Round-trip to Dubai for under ₹8k. Thought it was a glitch. Booked it, flew it. Spent less than a Goa weekend.",stars:5},
+  {name:'Priya L.',loc:'Chennai',deal:'Singapore for ₹7,200',text:"Non-stop Singapore for ₹7,200 round-trip. I literally screenshotted the confirmation — nobody would have believed me.",stars:5},
+];
+
+function loadTestimonials() {
+  const c = document.getElementById('tscroll');
+  TESTIMONIALS.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'tcard';
+    el.innerHTML = `
+      <div class="tcard-stars">${'★'.repeat(t.stars)}</div>
+      <div class="tcard-text">"${t.text}"</div>
+      <div class="tcard-deal">✈ ${t.deal}</div>
+      <div class="tcard-user">
+        <div class="tcard-avatar">${t.name[0]}</div>
+        <div><div class="tcard-name">${t.name}</div><div class="tcard-loc">${t.loc}</div></div>
+      </div>`;
+    c.appendChild(el);
+  });
+}
+
+// ── Toast ────────────────────────────────────────────────────────
+let _tt;
+function showToast(icon, title, sub) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent  = icon;
+  document.getElementById('toast-title').textContent = title;
+  document.getElementById('toast-sub').textContent   = sub;
+  t.classList.add('show');
+  clearTimeout(_tt);
+  _tt = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── Set default dates ─────────────────────────────────────────────
+(function setDefaultDates() {
+  const today = new Date();
+  const out   = new Date(today.getTime() + 30 * 86400000);
+  const ret   = new Date(today.getTime() + 37 * 86400000);
+  const fmt   = d => d.toISOString().split('T')[0];
+  document.getElementById('s-out').value = fmt(out);
+  document.getElementById('s-ret').value = fmt(ret);
+})();
+
+// ── Init ─────────────────────────────────────────────────────────
+loadStats();
+loadDeals('all');
+loadTestimonials();
+</script>
+</body>
+</html>
